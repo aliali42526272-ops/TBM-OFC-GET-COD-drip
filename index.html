@@ -9,7 +9,7 @@
 <style>
     :root {
         --bg-main: #050508;
-        --bg-card: #0d0914;
+        --bg-card: rgba(13, 9, 20, 0.85); /* Transparent for canvas visibility */
         --purple: #a855f7;
         --purple-glow: rgba(168, 85, 247, 0.4);
         --cyan: #00f0ff;
@@ -28,23 +28,31 @@
         background-color: var(--bg-main); color: var(--white); 
         min-height: 100vh; display: flex; justify-content: center; align-items: center;
         overflow: hidden; position: relative;
-        background-image: 
-            radial-gradient(circle at 50% -20%, rgba(168, 85, 247, 0.15) 0%, transparent 60%),
-            linear-gradient(rgba(168, 85, 247, 0.03) 1px, transparent 1px), 
-            linear-gradient(90deg, rgba(168, 85, 247, 0.03) 1px, transparent 1px);
-        background-size: 100% 100%, 40px 40px, 40px 40px;
     }
 
+    /* CANVAS BACKGROUND LAYER */
+    #bgCanvas {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100vw; height: 100vh;
+        z-index: 0;
+        pointer-events: none;
+    }
+
+    /* SCANLINES LAYER */
     .scanlines {
         position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-        background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.3) 50%, rgba(0,0,0,0.3));
+        background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.4) 50%, rgba(0,0,0,0.4));
         background-size: 100% 4px;
-        z-index: 9999; pointer-events: none; opacity: 0.4;
+        z-index: 9998; pointer-events: none; opacity: 0.3;
     }
 
     /* الصندوق الرئيسي */
     .generator-card {
-        background: var(--bg-card); border: 1px solid var(--border-color);
+        background: var(--bg-card); 
+        backdrop-filter: blur(10px); /* Glassmorphism over canvas */
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid var(--border-color);
         border-top: 4px solid var(--cyan); position: relative; z-index: 10;
         border-radius: 20px; padding: 40px 30px; width: 90%; max-width: 450px;
         box-shadow: 0 10px 40px rgba(0,0,0,0.9), 0 0 30px var(--cyan-glow); text-align: center;
@@ -70,7 +78,7 @@
 
     /* حالة النظام */
     .system-status {
-        background: rgba(0, 0, 0, 0.5);
+        background: rgba(0, 0, 0, 0.6);
         border: 1px dashed var(--red);
         border-radius: 10px;
         padding: 20px;
@@ -93,12 +101,64 @@
         50% { opacity: 0.5; transform: scale(0.95); }
     }
 
+    /* GLITCH TEXT EFFECT */
+    .glitch-wrapper {
+        position: relative;
+    }
+
     .status-title {
         font-family: 'Orbitron', sans-serif;
         font-size: 22px;
         font-weight: 900;
         color: var(--white);
         letter-spacing: 2px;
+        position: relative;
+        display: inline-block;
+    }
+
+    .status-title::before,
+    .status-title::after {
+        content: attr(data-text);
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: var(--bg-card);
+    }
+
+    .status-title::before {
+        left: 2px;
+        text-shadow: -2px 0 var(--red);
+        clip: rect(24px, 550px, 90px, 0);
+        animation: glitch-anim-2 3s infinite linear alternate-reverse;
+        z-index: -1;
+    }
+
+    .status-title::after {
+        left: -2px;
+        text-shadow: -2px 0 var(--cyan);
+        clip: rect(85px, 550px, 140px, 0);
+        animation: glitch-anim 2.5s infinite linear alternate-reverse;
+        z-index: -2;
+    }
+
+    @keyframes glitch-anim {
+        0% { clip: rect(72px, 9999px, 86px, 0); }
+        20% { clip: rect(43px, 9999px, 12px, 0); }
+        40% { clip: rect(98px, 9999px, 55px, 0); }
+        60% { clip: rect(3px, 9999px, 78px, 0); }
+        80% { clip: rect(56px, 9999px, 34px, 0); }
+        100% { clip: rect(18px, 9999px, 92px, 0); }
+    }
+
+    @keyframes glitch-anim-2 {
+        0% { clip: rect(12px, 9999px, 34px, 0); }
+        20% { clip: rect(67px, 9999px, 89px, 0); }
+        40% { clip: rect(23px, 9999px, 11px, 0); }
+        60% { clip: rect(90px, 9999px, 45px, 0); }
+        80% { clip: rect(34px, 9999px, 67px, 0); }
+        100% { clip: rect(76px, 9999px, 21px, 0); }
     }
 
     .status-desc {
@@ -107,6 +167,7 @@
         color: var(--text-sub);
         line-height: 1.6;
         direction: ltr;
+        margin-top: 10px;
     }
 
     /* شريط التقدم الوهمي */
@@ -132,7 +193,7 @@
         100% { width: 90%; }
     }
 
-    /* زر الدعم العائم (Floating WhatsApp Button) */
+    /* زر الدعم العائم */
     .wa-float {
         position: fixed;
         bottom: 30px;
@@ -157,7 +218,6 @@
         box-shadow: 0 6px 20px rgba(37, 211, 102, 0.6);
     }
 
-    /* تأثير النبض للزر العائم */
     .wa-float::before {
         content: '';
         position: absolute;
@@ -179,9 +239,13 @@
 </head>
 <body>
 
+    <!-- Canvas Layer for Particle Network -->
+    <canvas id="bgCanvas"></canvas>
+
+    <!-- CRT Scanlines -->
     <div class="scanlines"></div>
 
-    <!-- الشاشة الرئيسية -->
+    <!-- UI Layer -->
     <div class="generator-card">
         <div class="logo-icon"><i class="fa-solid fa-server"></i></div>
         <h1 class="title">TEAM <span>BRAZIL</span></h1>
@@ -189,7 +253,9 @@
 
         <div class="system-status">
             <i class="fa-solid fa-triangle-exclamation status-icon"></i>
-            <div class="status-title">UNDER CONSTRUCTION</div>
+            <div class="glitch-wrapper">
+                <div class="status-title" data-text="UNDER CONSTRUCTION">UNDER CONSTRUCTION</div>
+            </div>
             <div class="status-desc">
                 > STATUS: OFFLINE<br>
                 > DEPLOYMENT: PENDING<br>
@@ -201,10 +267,90 @@
         </div>
     </div>
 
-    <!-- زر دعم قناة الواتساب العائم -->
+    <!-- Floating WA Button -->
     <a href="https://whatsapp.com/channel/0029VbBnLG6DTkK1U1sZIt3p" target="_blank" class="wa-float" aria-label="Support Channel">
         <i class="fa-brands fa-whatsapp"></i>
     </a>
 
+    <!-- Canvas Script (Client-side rendering only) -->
+    <script>
+        const canvas = document.getElementById('bgCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let width, height;
+        let particles = [];
+
+        // Setup resolution
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+
+        // Particle Architecture
+        class Particle {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.vx = (Math.random() - 0.5) * 0.5;
+                this.vy = (Math.random() - 0.5) * 0.5;
+                this.radius = Math.random() * 2 + 1;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+
+                // Bounce off edges
+                if (this.x < 0 || this.x > width) this.vx *= -1;
+                if (this.y < 0 || this.y > height) this.vy *= -1;
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(0, 240, 255, 0.5)'; // Cyan
+                ctx.fill();
+            }
+        }
+
+        // Initialize Particles
+        const particleCount = window.innerWidth < 600 ? 40 : 80;
+        for (let i = 0; i < particleCount; i++) {
+            particles.push(new Particle());
+        }
+
+        // Animation Loop
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+
+                // Draw connecting lines
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+
+                    if (dist < 120) {
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        // Fade line based on distance
+                        ctx.strokeStyle = `rgba(168, 85, 247, ${1 - dist / 120})`; // Purple
+                        ctx.lineWidth = 1;
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+    </script>
 </body>
 </html>
