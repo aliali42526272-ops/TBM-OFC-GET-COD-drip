@@ -3,20 +3,23 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>TEAM BRAZIL | OFC SYSTEM</title>
+<title>TEAM BRAZIL | DRIP CLIENT</title>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Cairo:wght@400;600;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
     :root {
-        --bg-main: #050508;
-        --bg-card: rgba(13, 9, 20, 0.85);
+        --bg-main: #030005;
+        --bg-card: rgba(10, 5, 15, 0.75);
         --purple: #a855f7;
+        --purple-glow: rgba(168, 85, 247, 0.5);
         --cyan: #00f0ff;
+        --cyan-glow: rgba(0, 240, 255, 0.5);
         --white: #ffffff;
         --red: #ff0033;
+        --green: #00ff41;
         --wa: #25d366;
-        --text-sub: #7a7a8c;
-        --border-color: rgba(168, 85, 247, 0.3);
+        --text-sub: #8a8a9d;
+        --border-color: rgba(168, 85, 247, 0.4);
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
@@ -24,88 +27,61 @@
     body { 
         background-color: var(--bg-main); color: var(--white); 
         min-height: 100vh; display: flex; justify-content: center; align-items: center;
-        overflow: hidden; position: relative;
+        overflow-x: hidden; position: relative; padding: 20px 0 50px 0;
     }
 
-    /* VIDEO BACKGROUND LAYER */
-    .video-bg {
-        position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-        z-index: 0; pointer-events: none; overflow: hidden;
-    }
-    .video-bg iframe {
-        position: absolute; top: 50%; left: 50%;
-        width: 100vw; height: 177.77vw; min-height: 100vh; min-width: 177.77vh;
-        transform: translate(-50%, -50%); pointer-events: none;
-        opacity: 0.3; filter: blur(4px) contrast(120%);
-    }
+    #bgCanvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
 
     .scanlines { 
         position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
-        background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.5) 50%, rgba(0,0,0,0.5)); 
-        background-size: 100% 4px; z-index: 9998; pointer-events: none; opacity: 0.4; 
+        background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.4) 50%, rgba(0,0,0,0.4)); 
+        background-size: 100% 4px; z-index: 9998; pointer-events: none; opacity: 0.3; 
+    }
+    .vignette {
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        background: radial-gradient(circle, transparent 40%, rgba(0,0,0,0.8) 100%);
+        z-index: 1; pointer-events: none;
     }
 
-    /* MAIN CARD */
-    .generator-card {
-        background: var(--bg-card); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-        border: 1px solid var(--border-color); border-top: 4px solid var(--cyan);
-        position: relative; z-index: 10; border-radius: 20px; padding: 30px;
-        width: 90%; max-width: 450px; text-align: center;
-        box-shadow: 0 10px 40px rgba(0,0,0,0.9), 0 0 30px rgba(0, 240, 255, 0.2);
-        transition: all 0.4s ease;
+    .terminal-container {
+        position: relative; z-index: 10;
+        background: var(--bg-card); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+        border-radius: 16px; padding: 30px;
+        width: 95%; max-width: 520px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.9), 0 0 40px rgba(0, 240, 255, 0.1);
+        display: flex; flex-direction: column; gap: 20px;
+        border: 1px solid transparent;
+        background-image: linear-gradient(var(--bg-card), var(--bg-card)), 
+                          linear-gradient(45deg, var(--cyan), var(--purple), var(--cyan));
+        background-origin: border-box;
+        background-clip: padding-box, border-box;
     }
 
-    /* LIVE VIDEO ICON NODE */
-    .logo-icon { 
-        width: 80px; height: 80px; margin: 0 auto 20px; border-radius: 50%; 
-        border: 2px solid var(--purple); background: #000; 
-        position: relative; overflow: hidden;
-        display: flex; justify-content: center; align-items: center; 
-        box-shadow: 0 0 25px rgba(168, 85, 247, 0.4); 
-        animation: pulseLogo 2s infinite alternate;
-    }
-    .logo-icon iframe {
-        position: absolute; top: 50%; left: 50%;
-        width: 300%; height: 300%; transform: translate(-50%, -50%);
-        pointer-events: none; opacity: 0.9;
-    }
-    
-    @keyframes pulseLogo {
-        0% { transform: scale(1); box-shadow: 0 0 15px rgba(168, 85, 247, 0.4); }
-        100% { transform: scale(1.05); box-shadow: 0 0 45px rgba(168, 85, 247, 0.7); }
-    }
-
-    .title { font-family: 'Orbitron', sans-serif; font-size: 22px; font-weight: 900; letter-spacing: 2px; margin-bottom: 5px; }
+    .header { text-align: center; margin-bottom: 10px; }
+    .title { font-family: 'Orbitron', sans-serif; font-size: 26px; font-weight: 900; letter-spacing: 3px; text-shadow: 0 0 15px var(--cyan-glow); }
     .title span { color: var(--cyan); }
-    .subtitle { font-size: 12px; color: var(--text-sub); letter-spacing: 1px; margin-bottom: 20px; }
+    .subtitle { font-size: 12px; color: var(--text-sub); letter-spacing: 2px; text-transform: uppercase; }
 
-    /* PHASE 1: STEALTH BOOT */
+    /* PHASE 0: STEALTH BOOT */
     #phaseBoot { display: flex; flex-direction: column; gap: 15px; }
-
     .system-status {
         background: rgba(0, 0, 0, 0.6); border: 1px dashed var(--red);
-        border-radius: 10px; padding: 25px; display: flex; flex-direction: column; align-items: center; gap: 15px;
-        cursor: pointer; /* Adds hidden clickable feel */
+        border-radius: 12px; padding: 40px 20px; display: flex; flex-direction: column; align-items: center; gap: 15px;
+        cursor: pointer; width: 100%; transition: 0.3s;
     }
-
-    .status-icon { font-size: 45px; color: var(--red); text-shadow: 0 0 20px rgba(255, 0, 51, 0.6); animation: pulseAlert 1.5s infinite; }
-
-    @keyframes pulseAlert {
-        0%, 100% { opacity: 1; transform: scale(1); }
-        50% { opacity: 0.5; transform: scale(0.95); }
-    }
-
+    .system-status:hover { box-shadow: 0 0 20px rgba(255, 0, 51, 0.2); }
+    .status-icon { font-size: 50px; color: var(--red); text-shadow: 0 0 20px rgba(255, 0, 51, 0.8); animation: pulseAlert 1.5s infinite; }
+    @keyframes pulseAlert { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.6; transform: scale(0.95); } }
+    
     .status-title {
-        font-family: 'Orbitron', sans-serif; font-size: 20px; font-weight: 900;
+        font-family: 'Orbitron', sans-serif; font-size: 22px; font-weight: 900;
         color: var(--white); letter-spacing: 2px; position: relative; display: inline-block;
     }
-
     .status-title::before, .status-title::after {
-        content: attr(data-text); position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-card);
+        content: attr(data-text); position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: transparent;
     }
     .status-title::before { left: 2px; text-shadow: -2px 0 var(--red); clip: rect(24px, 550px, 90px, 0); animation: glitch-anim-2 3s infinite linear alternate-reverse; z-index: -1; }
     .status-title::after { left: -2px; text-shadow: -2px 0 var(--cyan); clip: rect(85px, 550px, 140px, 0); animation: glitch-anim 2.5s infinite linear alternate-reverse; z-index: -2; }
-
     @keyframes glitch-anim {
         0% { clip: rect(72px, 9999px, 86px, 0); } 20% { clip: rect(43px, 9999px, 12px, 0); }
         40% { clip: rect(98px, 9999px, 55px, 0); } 60% { clip: rect(3px, 9999px, 78px, 0); }
@@ -117,84 +93,146 @@
         80% { clip: rect(34px, 9999px, 67px, 0); } 100% { clip: rect(76px, 9999px, 21px, 0); }
     }
 
-    .status-desc { font-family: 'Share Tech Mono', monospace; font-size: 13px; color: var(--text-sub); line-height: 1.6; direction: ltr; margin-top: 5px; }
+    .status-desc { font-family: 'Share Tech Mono', monospace; font-size: 13px; color: var(--text-sub); text-align: center; }
 
-    .progress-bar-container { width: 100%; height: 5px; background: #222; border-radius: 3px; overflow: hidden; margin-top: 10px; }
-    .progress-bar { height: 100%; width: 45%; background: linear-gradient(90deg, var(--purple), var(--cyan)); border-radius: 3px; animation: loading 2s ease-in-out infinite alternate; }
-    @keyframes loading { 0% { width: 10%; } 100% { width: 90%; } }
+    /* PHASE 1: DASHBOARD */
+    #phaseDashboard { display: none; flex-direction: column; gap: 20px; animation: fadeIn 0.6s ease; }
 
-    /* PHASE 2: GENERATOR */
-    #phaseGen { display: none; flex-direction: column; gap: 15px; }
+    .step-container {
+        background: rgba(0, 0, 0, 0.4); border: 1px solid #222; border-radius: 12px; overflow: hidden;
+        transition: all 0.4s ease;
+    }
+    
+    .step-header {
+        display: flex; align-items: center; gap: 15px; padding: 15px;
+        background: rgba(255, 255, 255, 0.02); border-bottom: 1px solid #222;
+    }
+    .step-number {
+        width: 35px; height: 35px; border-radius: 50%; background: #222; color: #555;
+        display: flex; justify-content: center; align-items: center; font-weight: bold; font-family: 'Orbitron';
+        transition: 0.4s;
+    }
+    .step-title { font-size: 16px; font-weight: bold; color: var(--text-sub); transition: 0.4s; }
+    
+    .step-content { padding: 20px; display: flex; flex-direction: column; gap: 15px; }
+
+    .step-container.active { border-color: var(--cyan); box-shadow: 0 0 20px rgba(0, 240, 255, 0.15); }
+    .step-container.active .step-number { background: var(--cyan); color: #000; box-shadow: 0 0 15px var(--cyan); }
+    .step-container.active .step-title { color: var(--white); text-shadow: 0 0 10px var(--cyan-glow); }
+
+    .step-container.completed { border-color: var(--green); opacity: 0.8; }
+    .step-container.completed .step-number { background: var(--green); color: #000; }
+    .step-container.completed .step-title { color: var(--green); }
+    .step-container.completed .step-content { display: none; }
+    
+    .step-container.locked { opacity: 0.3; pointer-events: none; filter: grayscale(1); }
+
+    /* STEP 1: DOWNLOAD */
+    .apk-info { display: flex; align-items: center; gap: 15px; margin-bottom: 10px; }
+    .apk-icon { font-size: 45px; color: var(--green); text-shadow: 0 0 20px rgba(0, 255, 65, 0.5); animation: float 3s ease-in-out infinite; }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+    
+    .btn-download {
+        width: 100%; padding: 15px; background: linear-gradient(90deg, var(--green), #00aa33);
+        color: #000; border: none; border-radius: 8px; font-size: 16px; font-weight: 900;
+        font-family: 'Cairo'; cursor: pointer; transition: 0.3s; display: flex; justify-content: center; align-items: center; gap: 10px;
+        box-shadow: 0 0 15px rgba(0, 255, 65, 0.3);
+    }
+    .btn-download:hover { box-shadow: 0 0 30px rgba(0, 255, 65, 0.6); transform: translateY(-2px); }
+    
+    .progress-bar-container { width: 100%; height: 8px; background: #111; border-radius: 4px; overflow: hidden; display: none; margin-top: 10px; border: 1px solid #333;}
+    .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #00aa33, var(--green)); transition: width 0.1s; box-shadow: 0 0 10px var(--green); }
+
+    /* STEP 2: GENERATOR & SELECTOR */
+    .target-selector {
+        width: 100%; padding: 12px; background: #000; color: var(--cyan);
+        border: 1px solid var(--purple); border-radius: 8px;
+        font-family: 'Cairo', sans-serif; font-size: 14px; font-weight: bold;
+        outline: none; cursor: pointer; appearance: none;
+        background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23a855f7%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+        background-repeat: no-repeat;
+        background-position: left 12px center;
+        background-size: 12px;
+        padding-left: 35px;
+        margin-bottom: 10px;
+        transition: 0.3s;
+    }
+    .target-selector:hover { box-shadow: 0 0 15px rgba(168, 85, 247, 0.4); }
+    .target-selector option { background: #000; color: var(--white); }
 
     .terminal-box {
-        background: #000; border: 1px solid #222; border-radius: 10px;
-        padding: 15px; height: 100px; overflow-y: auto;
+        background: #000; border: 1px solid #222; border-radius: 8px;
+        padding: 12px; height: 100px; overflow-y: auto;
         font-family: 'Share Tech Mono', monospace; font-size: 12px;
-        color: #00ff41; text-align: left; direction: ltr;
-        box-shadow: inset 0 0 10px rgba(0, 255, 65, 0.1);
-        display: flex; flex-direction: column; gap: 5px;
+        color: var(--green); text-align: left; direction: ltr;
+        display: flex; flex-direction: column; gap: 5px; position: relative;
+        box-shadow: inset 0 0 15px rgba(0, 255, 65, 0.05);
     }
-    .term-line { opacity: 0; animation: fadeInLine 0.3s forwards; }
+    .term-line { opacity: 0; animation: fadeInLine 0.2s forwards; }
     .term-err { color: var(--red); }
     .term-warn { color: var(--purple); }
     @keyframes fadeInLine { to { opacity: 1; } }
 
-    .ad-container {
-        background: #000; border: 1px solid #222; border-radius: 10px;
-        height: 120px; display: flex; flex-direction: column; justify-content: center; align-items: center;
-        position: relative; overflow: hidden;
+    .task-item {
+        display: flex; justify-content: space-between; align-items: center;
+        background: rgba(255, 255, 255, 0.03); border: 1px solid #333;
+        padding: 12px; border-radius: 8px; cursor: pointer; transition: 0.3s;
     }
-    .ad-timer { font-size: 35px; font-family: 'Orbitron'; color: var(--red); font-weight: bold; text-shadow: 0 0 15px rgba(255, 0, 51, 0.5); display: none; }
-    .ad-text { font-size: 13px; color: var(--text-sub); margin-top: 5px; }
-    .ad-icon { font-size: 35px; color: #333; margin-bottom: 5px; }
+    .task-item:hover { background: rgba(168, 85, 247, 0.1); border-color: var(--purple); transform: translateX(-5px); }
+    .task-item.completed { border-color: var(--green); background: rgba(0, 255, 65, 0.05); transform: none; }
+    
+    .task-content { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: bold; }
+    .check-icon { color: #333; font-size: 22px; transition: 0.3s; }
+    .task-item.completed .check-icon { color: var(--green); text-shadow: 0 0 10px var(--green); }
+
+    .btn-get {
+        width: 100%; padding: 15px; background: linear-gradient(90deg, var(--cyan), #0077aa); 
+        color: #000; border: none; border-radius: 8px; font-size: 16px; font-weight: 900;
+        font-family: 'Cairo'; cursor: pointer; transition: 0.3s; display: flex; justify-content: center; align-items: center; gap: 10px;
+        box-shadow: 0 0 15px var(--cyan-glow);
+    }
+    .btn-get:hover { box-shadow: 0 0 30px var(--cyan); transform: translateY(-2px); }
+    .btn-disabled { background: #222; color: #555; cursor: not-allowed; box-shadow: none; transform: none; opacity: 0.6; }
 
     .key-box {
         display: none; background: rgba(0, 240, 255, 0.05); border: 1px dashed var(--cyan);
-        padding: 15px; border-radius: 10px; animation: fadeIn 0.5s;
+        padding: 20px; border-radius: 8px; text-align: center; animation: fadeIn 0.5s ease;
     }
-    .key-text { font-family: 'Orbitron'; font-size: 22px; font-weight: bold; color: var(--white); letter-spacing: 2px; text-shadow: 0 0 10px var(--cyan); }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .key-title { font-size: 11px; color: var(--text-sub); margin-bottom: 8px; letter-spacing: 1px;}
+    .key-text { font-family: 'Orbitron'; font-size: 26px; font-weight: bold; color: var(--white); letter-spacing: 3px; text-shadow: 0 0 15px var(--cyan); }
 
-    .btn {
-        width: 100%; padding: 15px; border-radius: 10px; font-size: 16px; font-weight: 900;
-        font-family: 'Cairo'; cursor: pointer; transition: 0.3s; border: none; display: flex; justify-content: center; align-items: center; gap: 10px;
-    }
-    .btn-get { background: linear-gradient(90deg, var(--cyan), #0088aa); color: #000; box-shadow: 0 0 15px rgba(0, 240, 255, 0.4); }
-    .btn-get:hover { transform: translateY(-2px); box-shadow: 0 0 25px rgba(0, 240, 255, 0.6); }
-    .btn-wait { background: #222; color: #555; cursor: not-allowed; }
-    .btn-ready { background: linear-gradient(90deg, var(--purple), #6e32d1); color: #fff; box-shadow: 0 0 15px rgba(168, 85, 247, 0.4); animation: pulseBtn 1s infinite alternate; }
-    .btn-locked { background: #1a0a0a; color: var(--red); border: 1px solid var(--red); cursor: not-allowed; }
-    @keyframes pulseBtn { from { box-shadow: 0 0 10px rgba(168, 85, 247, 0.4); } to { box-shadow: 0 0 25px rgba(168, 85, 247, 0.8); } }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* WHATSAPP BUTTON */
     .wa-float {
-        position: fixed; bottom: 30px; left: 30px; background-color: var(--wa); color: #ffffff;
+        position: fixed; bottom: 25px; left: 25px; background-color: var(--wa); color: #ffffff;
         width: 60px; height: 60px; border-radius: 50%; display: flex; justify-content: center; align-items: center;
-        font-size: 34px; text-decoration: none; box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4); z-index: 10000; transition: all 0.3s ease;
+        font-size: 34px; text-decoration: none; box-shadow: 0 4px 20px rgba(37, 211, 102, 0.6); z-index: 10000; transition: all 0.3s ease;
     }
-    .wa-float:hover { transform: scale(1.1) translateY(-5px); box-shadow: 0 6px 20px rgba(37, 211, 102, 0.6); }
-    .wa-float::before { content: ''; position: absolute; width: 100%; height: 100%; border-radius: 50%; background-color: var(--wa); opacity: 0.6; z-index: -1; animation: waPulse 2s infinite; }
-    @keyframes waPulse { 0% { transform: scale(1); opacity: 0.6; } 100% { transform: scale(1.6); opacity: 0; } }
+    .wa-float:hover { transform: scale(1.15) rotate(10deg); }
 
+    .footer {
+        position: fixed; bottom: 10px; left: 0; width: 100%; text-align: center;
+        font-family: 'Share Tech Mono', monospace; font-size: 12px;
+        color: var(--text-sub); z-index: 9999; pointer-events: none;
+        direction: ltr; text-shadow: 0 0 5px rgba(255, 255, 255, 0.1);
+    }
+    .footer span { color: var(--cyan); }
 </style>
 </head>
 <body>
 
-    <div class="video-bg">
-        <iframe src="https://www.youtube.com/embed/Ul0SzCvH7A4?autoplay=1&mute=1&loop=1&playlist=Ul0SzCvH7A4&controls=0&showinfo=0&modestbranding=1&disablekb=1&fs=0&rel=0" frameborder="0" allow="autoplay; encrypted-media"></iframe>
-    </div>
-
+    <canvas id="bgCanvas"></canvas>
+    <div class="vignette"></div>
     <div class="scanlines"></div>
 
-    <div class="generator-card">
-        <div class="logo-icon">
-            <iframe src="https://www.youtube.com/embed/q3M9Ki4MZCg?autoplay=1&mute=1&loop=1&playlist=q3M9Ki4MZCg&controls=0&showinfo=0&modestbranding=1&disablekb=1&fs=0&rel=0" frameborder="0" allow="autoplay; encrypted-media"></iframe>
-        </div>
+    <div class="terminal-container">
         
-        <h1 class="title">TEAM <span>BRAZIL</span></h1>
-        <p class="subtitle" id="mainSubtitle">OFC SYSTEM ARCHITECTURE</p>
+        <div class="header">
+            <h1 class="title">TEAM <span>BRAZIL</span></h1>
+            <p class="subtitle">OFC SECURE TERMINAL</p>
+        </div>
 
-        <!-- PHASE 1 (Clickable area) -->
+        <!-- PHASE 0: STEALTH BOOT -->
         <div id="phaseBoot">
             <div class="system-status" id="stealthTrigger">
                 <i class="fa-solid fa-triangle-exclamation status-icon"></i>
@@ -204,220 +242,155 @@
                     > DEPLOYMENT: PENDING<br>
                     > ACCESS: LOCKED
                 </div>
-                <div class="progress-bar-container">
-                    <div class="progress-bar"></div>
+            </div>
+        </div>
+
+        <!-- PHASE 1: DASHBOARD -->
+        <div id="phaseDashboard">
+            
+            <!-- STEP 1 -->
+            <div class="step-container active" id="step1">
+                <div class="step-header">
+                    <div class="step-number">1</div>
+                    <div class="step-title">Download Client</div>
+                </div>
+                <div class="step-content">
+                    <div class="apk-info">
+                        <i class="fa-brands fa-android apk-icon"></i>
+                        <div>
+                            <div style="font-weight: 900; font-size: 16px;">Drip Client V1.0</div>
+                            <div style="font-size: 12px; color: var(--text-sub);">Secure APK • 15.4 MB</div>
+                        </div>
+                    </div>
+                    
+                    <div class="progress-bar-container" id="progressContainer">
+                        <div class="progress-bar" id="progressBar"></div>
+                    </div>
+
+                    <button class="btn-download" id="downloadBtn" onclick="startDownload()">
+                        <i class="fa-solid fa-download"></i> DOWNLOAD NOW
+                    </button>
                 </div>
             </div>
+
+            <!-- STEP 2 -->
+            <div class="step-container locked" id="step2">
+                <div class="step-header">
+                    <div class="step-number">2</div>
+                    <div class="step-title">Get Activation Code</div>
+                </div>
+                <div class="step-content">
+                    
+                    <!-- TARGET SELECTOR -->
+                    <select id="targetSelect" class="target-selector">
+                        <option value="Drip Client">Drip Client</option>
+                        <option value="Phantom">Phantom</option>
+                        <option value="Aim Hak">Aim Hak</option>
+                    </select>
+
+                    <div class="terminal-box" id="terminal">
+                        <div class="term-line">> System ready. Awaiting task completion...</div>
+                    </div>
+
+                    <div id="taskGate" style="display: flex; flex-direction: column; gap: 10px;">
+                        <div class="task-item" onclick="completeTask('like', this)">
+                            <div class="task-content">
+                                <i class="fa-brands fa-youtube" style="color: #ff0000; font-size: 20px;"></i>
+                                <span>Like the Video</span>
+                            </div>
+                            <i class="fa-solid fa-square-check check-icon"></i>
+                        </div>
+                        
+                        <div class="task-item" onclick="completeTask('wa', this)">
+                            <div class="task-content">
+                                <i class="fa-brands fa-whatsapp" style="color: var(--wa); font-size: 20px;"></i>
+                                <span>Follow WhatsApp Channel</span>
+                            </div>
+                            <i class="fa-solid fa-square-check check-icon"></i>
+                        </div>
+                        
+                        <div class="task-item" onclick="completeTask('yt', this)">
+                            <div class="task-content">
+                                <i class="fa-brands fa-youtube" style="color: var(--cyan); font-size: 20px;"></i>
+                                <span>Subscribe to YT Channel</span>
+                            </div>
+                            <i class="fa-solid fa-square-check check-icon"></i>
+                        </div>
+                    </div>
+                    
+                    <button class="btn-get btn-disabled" id="verifyBtn" onclick="verifyAndGenerate()" disabled>
+                        <i class="fa-solid fa-shield-halved"></i> VERIFY & GENERATE
+                    </button>
+
+                    <div class="key-box" id="keyBox">
+                        <div class="key-title">YOUR ACTIVATION CODE:</div>
+                        <div class="key-text" id="keyText">XXXX-XXXX</div>
+                    </div>
+
+                </div>
+            </div>
+
         </div>
 
-        <!-- PHASE 2 -->
-        <div id="phaseGen">
-            <div class="terminal-box" id="terminal">
-                <div class="term-line">> Terminal Initialized.</div>
-                <div class="term-line">> Scanning local storage...</div>
-            </div>
-
-            <div class="ad-container" id="adBox">
-                <i class="fa-solid fa-circle-play ad-icon" id="adIcon"></i>
-                <div class="ad-timer" id="adTimer">5</div>
-                <div class="ad-text" id="adText">Watch ad to generate code</div>
-            </div>
-
-            <div class="key-box" id="keyBox">
-                <div style="font-size: 11px; color: var(--text-sub); margin-bottom: 5px;">YOUR CODE:</div>
-                <div class="key-text" id="keyText">TMB-XXXX-XXXX</div>
-            </div>
-
-            <button class="btn btn-get" id="actionBtn" onclick="handleAction()">
-                <i class="fa-solid fa-play" id="btnIcon"></i> <span id="btnText">GENERATE KEY</span>
-            </button>
-        </div>
     </div>
 
-    <a href="https://whatsapp.com/channel/0029VbBnLG6DTkK1U1sZIt3p" target="_blank" class="wa-float" aria-label="Support Channel">
+    <a href="https://whatsapp.com/channel/0029VbBnLG6DTkK1U1sZIt3p" target="_blank" class="wa-float">
         <i class="fa-brands fa-whatsapp"></i>
     </a>
 
-    <script>
-        // ==========================================
-        // CORE STATE ENGINE & LOGIC
-        // ==========================================
-        
-        const STORAGE_KEY = 'tmb_key_data';
-        const COOLDOWN_MS = 24 * 60 * 60 * 1000; 
-        
-        let currentState = 'BOOT'; 
-        let countdown = 5;
-        let timerInterval = null;
+    <div class="footer">
+        &copy; <span id="year"></span> TEAM BRAZIL OFC. All Rights Reserved.
+    </div>
 
+    <script>
+        document.getElementById('year').innerText = new Date().getFullYear();
+
+        // ==========================================
+        // KEY DATABASE (AWAITING YOUR CODES)
+        // ==========================================
+        const KEY_DATABASE = [
+            // ضع الأكواد هنا
+        ];
+
+        let tasksState = { like: false, wa: false, yt: false };
         const terminal = document.getElementById('terminal');
-        const btn = document.getElementById('actionBtn');
-        const btnText = document.getElementById('btnText');
-        const btnIcon = document.getElementById('btnIcon');
         const keyBox = document.getElementById('keyBox');
         const keyText = document.getElementById('keyText');
-        const adTimer = document.getElementById('adTimer');
-        const adText = document.getElementById('adText');
-        const adIcon = document.getElementById('adIcon');
-        const mainSubtitle = document.getElementById('mainSubtitle');
+        const targetSelect = document.getElementById('targetSelect');
 
-        // ==========================================
-        // STEALTH TRIGGER LOGIC (5 TAPS)
-        // ==========================================
+        // --- 5-TAP STEALTH TRIGGER ---
         let tapCount = 0;
         let tapTimeout = null;
         const stealthTrigger = document.getElementById('stealthTrigger');
 
         stealthTrigger.addEventListener('click', () => {
             tapCount++;
-            
-            // Reset timeout to enforce rapid tapping
             clearTimeout(tapTimeout);
             
             if (tapCount >= 5) {
-                // Target Reached: Switch Phase
-                switchPhase('gen');
-                tapCount = 0; // Reset counter
+                document.getElementById('phaseBoot').style.display = 'none';
+                document.getElementById('phaseDashboard').style.display = 'flex';
+                tapCount = 0;
             } else {
-                // If user stops tapping for 1.5 seconds, reset counter
-                tapTimeout = setTimeout(() => {
-                    tapCount = 0;
-                }, 1500);
+                tapTimeout = setTimeout(() => { tapCount = 0; }, 1500);
             }
         });
 
-        function switchPhase(phase) {
-            if (phase === 'gen') {
-                document.getElementById('phaseBoot').style.display = 'none';
-                document.getElementById('phaseGen').style.display = 'flex';
-                mainSubtitle.innerText = "KEY GENERATOR TERMINAL";
-                checkState(); 
-            }
-        }
-
-        // ==========================================
-        // GENERATOR LOGIC
-        // ==========================================
-
-        function logTerminal(msg, className = "") {
-            const div = document.createElement('div');
-            div.className = `term-line ${className}`;
-            div.innerText = `> ${msg}`;
-            terminal.appendChild(div);
-            terminal.scrollTop = terminal.scrollHeight;
-        }
-
-        function generateRandomKey() {
-            const chars = "ABCDEF0123456789";
-            let result = "TMB-";
-            for (let i = 0; i < 4; i++) { result += chars.charAt(Math.floor(Math.random() * chars.length)); }
-            result += "-";
-            for (let i = 0; i < 4; i++) { result += chars.charAt(Math.floor(Math.random() * chars.length)); }
-            return result;
-        }
-
-        function checkState() {
-            const data = localStorage.getItem(STORAGE_KEY);
+        // --- STEP 1: DOWNLOAD LOGIC ---
+        function startDownload() {
+            const btn = document.getElementById('downloadBtn');
+            const progressBar = document.getElementById('progressBar');
+            const progressContainer = document.getElementById('progressContainer');
             
-            if (!data) {
-                logTerminal("No local data found. System ready.", "term-warn");
-                currentState = 'GEN_READY';
-                btn.disabled = false;
-                btnText.innerText = "GENERATE KEY";
-                btnIcon.className = "fa-solid fa-play";
-                btn.className = "btn btn-get";
-                return;
-            }
-
-            const parsed = JSON.parse(data);
-            const timePassed = Date.now() - parsed.timestamp;
-
-            if (timePassed < COOLDOWN_MS) {
-                logTerminal("Cooldown active. Access denied.", "term-err");
-                logTerminal(`Time remaining: ${Math.ceil((COOLDOWN_MS - timePassed) / (1000 * 60 * 60))} hours.`, "term-err");
+            btn.style.display = 'none';
+            progressContainer.style.display = 'block';
+            
+            let width = 0;
+            const interval = setInterval(() => {
+                width += Math.random() * 15;
+                if (width > 100) width = 100;
+                progressBar.style.width = width + '%';
                 
-                keyText.innerText = parsed.key;
-                keyBox.style.display = 'block';
-
-                currentState = 'CODE_REVEALED';
-                btn.disabled = true;
-                btnText.innerText = "LIMIT REACHED";
-                btnIcon.className = "fa-solid fa-lock";
-                btn.className = "btn btn-locked";
-            } else {
-                logTerminal("Cooldown expired. System ready.", "term-warn");
-                localStorage.removeItem(STORAGE_KEY);
-                currentState = 'GEN_READY';
-                btn.disabled = false;
-                btnText.innerText = "GENERATE KEY";
-                btnIcon.className = "fa-solid fa-play";
-                btn.className = "btn btn-get";
-            }
-        }
-
-        function handleAction() {
-            if (currentState === 'GEN_READY') {
-                currentState = 'WATCHING_AD';
-                countdown = 5;
-                
-                btn.className = 'btn btn-wait';
-                btnText.innerText = `WAIT ${countdown}s`;
-                btnIcon.className = 'fa-solid fa-spinner fa-spin';
-                btn.disabled = true;
-
-                adIcon.style.display = 'none';
-                adText.style.display = 'none';
-                adTimer.style.display = 'block';
-                adTimer.innerText = countdown;
-                adTimer.style.color = "var(--red)";
-
-                timerInterval = setInterval(() => {
-                    countdown--;
-                    adTimer.innerText = countdown;
-                    btnText.innerText = `WAIT ${countdown}s`;
-
-                    if (countdown <= 0) {
-                        clearInterval(timerInterval);
-                        currentState = 'AD_FINISHED';
-                        
-                        adTimer.innerText = "READY";
-                        adTimer.style.color = "var(--cyan)";
-                        btn.className = 'btn btn-ready';
-                        btnText.innerText = "GET CODE";
-                        btnIcon.className = 'fa-solid fa-key';
-                        btn.disabled = false;
-                    }
-                }, 1000);
-            } 
-            else if (currentState === 'AD_FINISHED') {
-                currentState = 'CODE_REVEALED';
-                logTerminal("Connecting to node...");
-                
-                setTimeout(() => {
-                    logTerminal("Bypassing rate limits...", "term-warn");
-                    setTimeout(() => {
-                        logTerminal("Key generated successfully.", "");
-                        
-                        const newKey = generateRandomKey();
-                        
-                        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-                            key: newKey,
-                            timestamp: Date.now()
-                        }));
-
-                        keyText.innerText = newKey;
-                        keyBox.style.display = 'block';
-                        
-                        btnText.innerText = "LOCKED (24H)";
-                        btnIcon.className = "fa-solid fa-check";
-                        btn.className = "btn btn-locked";
-                        
-                        logTerminal("Local storage updated. Locked.", "term-err");
-
-                    }, 800);
-                }, 1000);
-            }
-        }
-    </script>
-</body>
-    </html>
+                if (width === 100) {
+                    clearInterval(interval);
+    
