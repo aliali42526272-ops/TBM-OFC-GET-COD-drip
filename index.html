@@ -39,7 +39,7 @@
     }
     .vignette {
         position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-        background: radial-gradient(circle, transparent 40%, rgba(0,0,0,0.8) 100%);
+        background: radial-gradient(circle, transparent 40%, rgba(0,0,0,0.9) 100%);
         z-index: 1; pointer-events: none;
     }
 
@@ -127,24 +127,8 @@
     
     .step-container.locked { opacity: 0.3; pointer-events: none; filter: grayscale(1); }
 
-    /* STEP 1: DOWNLOAD */
-    .apk-info { display: flex; align-items: center; gap: 15px; margin-bottom: 10px; }
-    .apk-icon { font-size: 45px; color: var(--green); text-shadow: 0 0 20px rgba(0, 255, 65, 0.5); animation: float 3s ease-in-out infinite; }
-    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
-    
-    .btn-download {
-        width: 100%; padding: 15px; background: linear-gradient(90deg, var(--green), #00aa33);
-        color: #000; border: none; border-radius: 8px; font-size: 16px; font-weight: 900;
-        font-family: 'Cairo'; cursor: pointer; transition: 0.3s; display: flex; justify-content: center; align-items: center; gap: 10px;
-        box-shadow: 0 0 15px rgba(0, 255, 65, 0.3);
-    }
-    .btn-download:hover { box-shadow: 0 0 30px rgba(0, 255, 65, 0.6); transform: translateY(-2px); }
-    
-    .progress-bar-container { width: 100%; height: 8px; background: #111; border-radius: 4px; overflow: hidden; display: none; margin-top: 10px; border: 1px solid #333;}
-    .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #00aa33, var(--green)); transition: width 0.1s; box-shadow: 0 0 10px var(--green); }
-
-    /* STEP 2: GENERATOR & SELECTOR */
-    .target-selector {
+    /* SELECTORS */
+    .custom-select {
         width: 100%; padding: 12px; background: #000; color: var(--cyan);
         border: 1px solid var(--purple); border-radius: 8px;
         font-family: 'Cairo', sans-serif; font-size: 14px; font-weight: bold;
@@ -154,12 +138,25 @@
         background-position: left 12px center;
         background-size: 12px;
         padding-left: 35px;
-        margin-bottom: 10px;
         transition: 0.3s;
     }
-    .target-selector:hover { box-shadow: 0 0 15px rgba(168, 85, 247, 0.4); }
-    .target-selector option { background: #000; color: var(--white); }
+    .custom-select:hover { box-shadow: 0 0 15px rgba(168, 85, 247, 0.4); }
+    .custom-select option { background: #000; color: var(--white); }
 
+    /* STEP 1: DOWNLOAD CENTER */
+    .download-center {
+        display: flex; flex-direction: column; gap: 15px;
+        background: rgba(0, 0, 0, 0.5); padding: 15px; border-radius: 8px; border: 1px dashed #333;
+    }
+    .btn-download {
+        width: 100%; padding: 15px; background: linear-gradient(90deg, var(--green), #00aa33);
+        color: #000; border: none; border-radius: 8px; font-size: 16px; font-weight: 900;
+        font-family: 'Cairo'; cursor: pointer; transition: 0.3s; display: flex; justify-content: center; align-items: center; gap: 10px;
+        box-shadow: 0 0 15px rgba(0, 255, 65, 0.3);
+    }
+    .btn-download:hover { box-shadow: 0 0 30px rgba(0, 255, 65, 0.6); transform: translateY(-2px); }
+
+    /* STEP 2: GENERATOR */
     .terminal-box {
         background: #000; border: 1px solid #222; border-radius: 8px;
         padding: 12px; height: 100px; overflow-y: auto;
@@ -197,9 +194,17 @@
     .key-box {
         display: none; background: rgba(0, 240, 255, 0.05); border: 1px dashed var(--cyan);
         padding: 20px; border-radius: 8px; text-align: center; animation: fadeIn 0.5s ease;
+        position: relative;
     }
     .key-title { font-size: 11px; color: var(--text-sub); margin-bottom: 8px; letter-spacing: 1px;}
     .key-text { font-family: 'Orbitron'; font-size: 26px; font-weight: bold; color: var(--white); letter-spacing: 3px; text-shadow: 0 0 15px var(--cyan); }
+
+    .copy-btn {
+        margin-top: 10px; background: transparent; border: 1px solid var(--cyan);
+        color: var(--cyan); padding: 5px 15px; border-radius: 5px; font-size: 12px;
+        cursor: pointer; transition: 0.3s; font-weight: bold;
+    }
+    .copy-btn:hover { background: var(--cyan); color: #000; box-shadow: 0 0 10px var(--cyan); }
 
     @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
 
@@ -213,8 +218,9 @@
     .footer {
         position: fixed; bottom: 10px; left: 0; width: 100%; text-align: center;
         font-family: 'Share Tech Mono', monospace; font-size: 12px;
-        color: var(--text-sub); z-index: 9999; pointer-events: none;
+        color: var(--text-sub); z-index: 9999;
         direction: ltr; text-shadow: 0 0 5px rgba(255, 255, 255, 0.1);
+        cursor: pointer;
     }
     .footer span { color: var(--cyan); }
 </style>
@@ -232,48 +238,46 @@
             <p class="subtitle">OFC SECURE TERMINAL</p>
         </div>
 
-        <!-- PHASE 0: STEALTH BOOT -->
         <div id="phaseBoot">
             <div class="system-status" id="stealthTrigger">
                 <i class="fa-solid fa-triangle-exclamation status-icon"></i>
                 <div class="status-title" data-text="UNDER CONSTRUCTION">UNDER CONSTRUCTION</div>
                 <div class="status-desc">
                     > STATUS: OFFLINE<br>
-                    > DEPLOYMENT: PENDING<br>
-                    > ACCESS: LOCKED
+                    > DEPLOYMENT: PENDING<br                    > ACCESS: LOCKED
                 </div>
             </div>
         </div>
 
-        <!-- PHASE 1: DASHBOARD -->
         <div id="phaseDashboard">
             
-            <!-- STEP 1 -->
+            <!-- STEP 1: DOWNLOAD CENTER -->
             <div class="step-container active" id="step1">
                 <div class="step-header">
                     <div class="step-number">1</div>
-                    <div class="step-title">Download Client</div>
+                    <div class="step-title">Download Center</div>
                 </div>
                 <div class="step-content">
-                    <div class="apk-info">
-                        <i class="fa-brands fa-android apk-icon"></i>
-                        <div>
-                            <div style="font-weight: 900; font-size: 16px;">Drip Client V1.0</div>
-                            <div style="font-size: 12px; color: var(--text-sub);">Secure APK • 15.4 MB</div>
-                        </div>
+                    
+                    <div class="download-center">
+                        <i class="fa-solid fa-cloud-arrow-down" style="font-size: 40px; color: var(--green); text-align: center; margin-bottom: 10px; text-shadow: 0 0 15px rgba(0,255,65,0.4);"></i>
+                        
+                        <!-- APK Selector -->
+                        <select id="apkSelect" class="custom-select">
+                            <option value="Drip Client">Drip Client APK</option>
+                            <option value="Phantom">Phantom APK</option>
+                            <option value="Aim Hak">Aim Hak APK</option>
+                        </select>
+
+                        <button class="btn-download" id="downloadBtn" onclick="downloadApk()">
+                            <i class="fa-solid fa-download"></i> DOWNLOAD NOW
+                        </button>
                     </div>
                     
-                    <div class="progress-bar-container" id="progressContainer">
-                        <div class="progress-bar" id="progressBar"></div>
-                    </div>
-
-                    <button class="btn-download" id="downloadBtn" onclick="startDownload()">
-                        <i class="fa-solid fa-download"></i> DOWNLOAD NOW
-                    </button>
                 </div>
             </div>
 
-            <!-- STEP 2 -->
+            <!-- STEP 2: GENERATOR -->
             <div class="step-container locked" id="step2">
                 <div class="step-header">
                     <div class="step-number">2</div>
@@ -281,8 +285,7 @@
                 </div>
                 <div class="step-content">
                     
-                    <!-- TARGET SELECTOR -->
-                    <select id="targetSelect" class="target-selector">
+                    <select id="targetSelect" class="custom-select">
                         <option value="Drip Client">Drip Client</option>
                         <option value="Phantom">Phantom</option>
                         <option value="Aim Hak">Aim Hak</option>
@@ -325,6 +328,7 @@
                     <div class="key-box" id="keyBox">
                         <div class="key-title">YOUR ACTIVATION CODE:</div>
                         <div class="key-text" id="keyText">XXXX-XXXX</div>
+                        <button class="copy-btn" onclick="copyKey()"><i class="fa-solid fa-copy"></i> COPY CODE</button>
                     </div>
 
                 </div>
@@ -338,7 +342,7 @@
         <i class="fa-brands fa-whatsapp"></i>
     </a>
 
-    <div class="footer">
+    <div class="footer" id="adminTrigger">
         &copy; <span id="year"></span> TEAM BRAZIL OFC. All Rights Reserved.
     </div>
 
@@ -346,24 +350,82 @@
         document.getElementById('year').innerText = new Date().getFullYear();
 
         // ==========================================
-        // KEY DATABASE (AWAITING YOUR CODES)
+        // AUDIO FX ENGINE (ONLY SUCCESS)
         // ==========================================
-        const KEY_DATABASE = [
-            // ضع الأكواد هنا
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        let audioCtx;
+
+        function initAudio() {
+            if (!audioCtx) audioCtx = new AudioContext();
+        }
+
+        function playSuccessSound() {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+            osc.frequency.setValueAtTime(600, audioCtx.currentTime + 0.1);
+            osc.frequency.setValueAtTime(800, audioCtx.currentTime + 0.2);
+            gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gainNode.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.4);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.4);
+        }
+
+        // ==========================================
+        // DATABASE & ADMIN LOGIC
+        // ==========================================
+        const DEFAULT_KEYS = [
+            "DRIP-A1B2", "DRIP-C3D4",
+            "PHNT-X9Y8", "PHNT-Z7W6",
+            "AIMH-M5N4", "AIMH-P3Q2"
         ];
 
+        function getKeyDatabase() {
+            const stored = localStorage.getItem('tmb_keys');
+            return stored ? JSON.parse(stored) : DEFAULT_KEYS;
+        }
+
+        let adminClicks = 0;
+        document.getElementById('adminTrigger').addEventListener('click', () => {
+            adminClicks++;
+            setTimeout(() => { adminClicks = 0; }, 1000);
+            
+            if (adminClicks === 3) {
+                initAudio();
+                playSuccessSound();
+                const newKey = prompt("ADMIN MODE: Enter new key to add to database:\n(Leave empty to cancel)");
+                
+                if (newKey && newKey.trim() !== "") {
+                    const db = getKeyDatabase();
+                    db.push(newKey.trim());
+                    localStorage.setItem('tmb_keys', JSON.stringify(db));
+                    alert(`Key added successfully!\nTotal keys: ${db.length}`);
+                }
+            }
+        });
+
+        // ==========================================
+        // CORE UI LOGIC
+        // ==========================================
         let tasksState = { like: false, wa: false, yt: false };
         const terminal = document.getElementById('terminal');
         const keyBox = document.getElementById('keyBox');
         const keyText = document.getElementById('keyText');
         const targetSelect = document.getElementById('targetSelect');
+        const apkSelect = document.getElementById('apkSelect');
 
-        // --- 5-TAP STEALTH TRIGGER ---
+        // 5-Tap Stealth Trigger
         let tapCount = 0;
         let tapTimeout = null;
         const stealthTrigger = document.getElementById('stealthTrigger');
 
         stealthTrigger.addEventListener('click', () => {
+            initAudio(); 
             tapCount++;
             clearTimeout(tapTimeout);
             
@@ -377,20 +439,222 @@
         });
 
         // --- STEP 1: DOWNLOAD LOGIC ---
-        function startDownload() {
-            const btn = document.getElementById('downloadBtn');
-            const progressBar = document.getElementById('progressBar');
-            const progressContainer = document.getElementById('progressContainer');
+        function downloadApk() {
+            const selectedApk = apkSelect.value;
             
-            btn.style.display = 'none';
-            progressContainer.style.display = 'block';
+            // Sync Step 2 select with Step 1 selection
+            targetSelect.value = selectedApk;
+
+            // Here you would normally trigger window.open('link_to_apk', '_blank')
+            // For now, we simulate the transition:
             
-            let width = 0;
-            const interval = setInterval(() => {
-                width += Math.random() * 15;
-                if (width > 100) width = 100;
-                progressBar.style.width = width + '%';
-                
-                if (width === 100) {
-                    clearInterval(interval);
-    
+            document.getElementById('step1').classList.remove('active');
+            document.getElementById('step1').classList.add('completed');
+            
+            document.getElementById('step2').classList.remove('locked');
+            document.getElementById('step2').classList.add('active');
+            
+            document.getElementById('step2').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function logTerminal(msg, className = "") {
+            const div = document.createElement('div');
+            div.className = `term-line ${className}`;
+            terminal.appendChild(div);
+            
+            let i = 0;
+            const speed = 20; 
+            
+            function typeWriter() {
+                if (i < msg.length) {
+                    div.innerText += msg.charAt(i);
+                    i++;
+                    terminal.scrollTop = terminal.scrollHeight;
+                    setTimeout(typeWriter, speed);
+                }
+            }
+            typeWriter();
+        }
+
+        function completeTask(taskId, element) {
+            if (taskId === 'wa') window.open('https://whatsapp.com/channel/0029VbBnLG6DTkK1U1sZIt3p', '_blank');
+            if (taskId === 'yt') window.open('https://youtube.com', '_blank');
+            if (taskId === 'like') window.open('https://youtube.com', '_blank');
+
+            tasksState[taskId] = true;
+            element.classList.add('completed');
+            
+            checkAllTasks();
+        }
+
+        function checkAllTasks() {
+            if (tasksState.like && tasksState.wa && tasksState.yt) {
+                const verifyBtn = document.getElementById('verifyBtn');
+                verifyBtn.disabled = false;
+                verifyBtn.classList.remove('btn-disabled');
+                playSuccessSound(); // Sound plays here
+                logTerminal("All tasks verified. Unlocking generator.", "term-warn");
+            }
+        }
+
+        function verifyAndGenerate() {
+            const selectedTarget = targetSelect.value;
+            const KEY_DATABASE = getKeyDatabase();
+
+            if (KEY_DATABASE.length === 0) {
+                logTerminal("ERROR: KEY_DATABASE is empty. Awaiting payload injection.", "term-err");
+                return;
+            }
+
+            const genContainer = document.getElementById('step2');
+            genContainer.style.pointerEvents = 'none';
+            
+            logTerminal(`Target Node: ${selectedTarget}`, "term-warn");
+            logTerminal("Connecting to auth server...", "term-warn");
+            
+            setTimeout(() => {
+                logTerminal("Decrypting payload...", "term-warn");
+                setTimeout(() => {
+                    // Filter by target
+                    let pool = KEY_DATABASE.filter(k => k.includes(selectedTarget) || k.includes(selectedTarget.substring(0,4).toUpperCase()));
+                    if (pool.length === 0) pool = KEY_DATABASE; 
+
+                    const randomIndex = Math.floor(Math.random() * pool.length);
+                    const selectedKey = pool[randomIndex];
+                    
+                    logTerminal(`Key for ${selectedTarget} retrieved.`, "");
+                    playSuccessSound(); // Final success sound
+                    
+                    keyText.innerText = selectedKey;
+                    keyBox.style.display = 'block';
+                    
+                    genContainer.style.pointerEvents = 'auto';
+
+                }, 1000);
+            }, 1500);
+        }
+
+        function copyKey() {
+            const text = keyText.innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                const btn = document.querySelector('.copy-btn');
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<i class="fa-solid fa-check"></i> COPIED!';
+                setTimeout(() => { btn.innerHTML = originalText; }, 2000);
+            });
+        }
+
+        // ==========================================
+        // MATRIX RAIN + PARTICLE ENGINE
+        // ==========================================
+        const canvas = document.getElementById('bgCanvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        
+        const katakana = 'アァカサタナハマヤャラワガザダバパイィキシチニヒミリヰギジヂビピウゥクスツヌフムユュルグズブヅプエェケセテネヘメレヱゲゼデベペオォコソトノホモヨョロヲゴゾドボポヴッン0123456789ABCDEF';
+        let columns;
+        let drops = [];
+        const fontSize = 14;
+
+        let particles = [];
+        let mouse = { x: null, y: null, radius: 150 };
+
+        window.addEventListener('mousemove', (e) => { mouse.x = e.x; mouse.y = e.y; });
+        window.addEventListener('mouseout', () => { mouse.x = null; mouse.y = null; });
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            
+            columns = Math.floor(width / fontSize);
+            drops = [];
+            for (let x = 0; x < columns; x++) {
+                drops[x] = Math.random() * height;
+            }
+
+            particles = [];
+            const particleCount = window.innerWidth < 600 ? 30 : 60;
+            for (let i = 0; i < particleCount; i++) {
+                particles.push(new Particle());
+            }
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.vx = (Math.random() - 0.5) * 0.8;
+                this.vy = (Math.random() - 0.5) * 0.8;
+                this.radius = Math.random() * 2 + 1;
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+
+                if (this.x < 0 || this.x > width) this.vx *= -1;
+                if (this.y < 0 || this.y > height) this.vy *= -1;
+
+                if (mouse.x != null && mouse.y != null) {
+                    let dx = mouse.x - this.x;
+                    let dy = mouse.y - this.y;
+                    let distance = Math.sqrt(dx * dx + dy * dy);
+                    if (distance < mouse.radius) {
+                        const forceDirectionX = dx / distance;
+                        const forceDirectionY = dy / distance;
+                        const force = (mouse.radius - distance) / mouse.radius;
+                        this.x -= forceDirectionX * force * 5;
+                        this.y -= forceDirectionY * force * 5;
+                    }
+                }
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(0, 240, 255, 0.4)';
+                ctx.fill();
+            }
+        }
+
+        function animate() {
+            ctx.fillStyle = 'rgba(3, 0, 5, 0.1)'; 
+            ctx.fillRect(0, 0, width, height);
+
+            // Matrix
+            ctx.fillStyle = 'rgba(168, 85, 247, 0.8)'; 
+            ctx.font = fontSize + 'px monospace';
+            for (let i = 0; i < drops.length; i++) {
+                const text = katakana.charAt(Math.floor(Math.random() * katakana.length));
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                if (drops[i] * fontSize > height && Math.random() > 0.975) { drops[i] = 0; }
+                drops[i]++;
+            }
+
+            // Particles
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+
+                    if (dist < 130) {
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        let opacity = 1 - (dist / 130);
+                        ctx.strokeStyle = `rgba(0, 240, 255, ${opacity * 0.3})`;
+                        ctx.lineWidth = 1;
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+</body>
+</html>
